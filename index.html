@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Health Brief Comms</title>
+<meta name="claude:search" content="Clickable phone prototype of the Furbo app's Health Brief announcement. A person taps the homepage slide-up, swipes a two-step popup, lands on the Health Brief section of the Nanny Report, logs a health note in Nanny Chat and generates a brief. Also known as Vet Brief comms.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@14,400;14,500;14,700;14,900&family=Poppins:wght@600;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:light;--bg:#fff;--ink:#434343;--soft:#696969;--on:#fdf0c4}
+html,body{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+html{overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/20px "DM Sans",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #5170d7;outline-offset:2px}
+img{display:block;-webkit-user-drag:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* stage */
+#stage{height:100%;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#rail{flex:none}
+#rail h1{font-size:32px;line-height:1.08;margin:0 0 20px;letter-spacing:-.01em}
+#steps{display:grid;gap:4px;margin:0 -12px}
+#steps button{padding:12px;border-radius:12px;font-size:16px;font-weight:500;color:var(--soft)}
+#steps button[aria-current=step]{background:var(--on);color:var(--ink);font-weight:700}
+#hint{margin:20px 0;min-height:80px;font-size:15px;line-height:22px;color:var(--soft)}
+#rail h1,#steps,#hint{display:none}
+#again{min-height:44px;padding:0 20px;border-radius:12px;background:#f7cd3d;color:#434343;font-weight:700;font-size:15px}
+#fit{flex:none;position:relative}
+#bezel{transform-origin:0 0;position:absolute;background:#111;border-radius:58px;padding:10px;box-shadow:0 24px 60px #0003}
+#app{position:relative;width:390px;height:844px;overflow:hidden;border-radius:48px;background:#fff;color:#434343;color-scheme:light;user-select:none;-webkit-user-select:none}
+.full #rail{display:none}.full #bezel{padding:0;border-radius:0;box-shadow:none}.full #app{border-radius:0}
+
+#turn{display:none;position:fixed;inset:0;z-index:99;background:#fff;place-items:center;text-align:center;font-size:18px;line-height:26px;font-weight:700;padding:24px}.land #turn{display:grid}
+.full #stage{align-items:flex-start;justify-content:flex-start}
+/* shared */
+.scr{position:absolute;inset:0;overflow:hidden}
+.scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.abs{position:absolute}
+.sb{position:absolute;z-index:3;inset:0 0 auto;height:54px;pointer-events:none;color:#000;font:600 17px/22px -apple-system,"SF Pro Text",Inter,system-ui,sans-serif}
+.sb b{position:absolute;left:52px;top:18px;font-weight:600}.sb img{position:absolute;right:0;top:0}
+.hi{position:absolute;z-index:9;left:128px;bottom:8px;width:134px;height:5px;border-radius:9px;background:#000;pointer-events:none}
+.beta{display:inline-block;padding:4px 8px;border-radius:8px;font:700 12px/16px "DM Sans";color:#565656;background:linear-gradient(68deg,#ffe4ca 15.5%,#ffefba 63.8%,#cbfaef 96%)}
+.btn{display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;background:#f7cd3d;font-weight:700;font-size:16px;line-height:22px;transition:transform .12s}
+.btn:active,.pill:active{transform:scale(.97)}
+.card{background:#fff;border-radius:16px;padding:16px}
+.row{display:flex;align-items:center}.sbt{justify-content:space-between}
+.lnk{color:#1e7bac;font-weight:700}
+
+/* nav */
+.nav{position:absolute;z-index:2;left:20px;bottom:16px;width:350px;height:60px;padding:4px 6px;border-radius:99px;display:flex;align-items:center;background:#ffffffa6;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 2px 20px #0000001a}
+.nav button{flex:1;height:52px;border-radius:99px;display:grid;place-items:center}
+.nav [aria-current]{background:#0000001a}
+.nav .orb{flex:none;width:56px;height:56px}
+
+/* home */
+#home{background:#fff}
+.poppins{position:absolute;left:0;width:100%;text-align:center;font:700 17px/20px Poppins,sans-serif;color:#fff;text-shadow:0 1px 6px #0003;transform:skewX(-8deg);white-space:nowrap}
+#live{position:absolute;top:199px;height:251px;width:390px;overflow:hidden;color:#fff}
+.room{position:absolute;left:16px;top:184px;height:28px;padding:0 8px 0 12px;border-radius:99px;background:#0003;box-shadow:inset 0 0 0 1px #fff9;display:flex;align-items:center;gap:4px;font:600 12px/16px -apple-system,"SF Pro Text",Inter,system-ui,sans-serif}
+.room::before{content:"";width:8px;height:8px;border-radius:9px;background:#34e00f}
+#promo{position:absolute;top:427px;left:0;width:390px;height:96px;overflow:hidden;background:radial-gradient(130px 70px at 0 60%,#fbc9b6,transparent),radial-gradient(180px 90px at 210px 40%,#fff3ee,transparent),#ffddd0}
+#feed{position:absolute;left:0;right:0;top:523px;bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -4px 22px #0004;background:linear-gradient(100deg,#f3e4fb,#eaf0fc 45%,#dcecfb) top/100% 480px no-repeat,#fbf9f5;padding:32px 15px 100px 17px;display:block}
+#feed::before{content:"";position:absolute;left:179px;top:8px;width:36px;height:4px;border-radius:9px;background:#43434333}
+.bub{background:#fff;border-radius:16px;padding:12px;display:flex;align-items:center;gap:4px;width:100%}
+.bub span{flex:1}
+.clip{margin-top:8px;border-radius:12px;overflow:hidden;background:#fff;position:relative}
+.clip b{display:block;padding:8px 16px}.clip>img{width:100%;height:200px;object-fit:cover}
+.clip button{position:absolute;right:8px;bottom:8px;width:44px;height:44px;display:grid;place-items:center}
+.clip svg{fill:none;stroke:#fff;stroke-width:2}.clip [aria-pressed=true] svg{fill:#f3454e;stroke:#f3454e}
+#ask{position:absolute;z-index:2;left:151px;bottom:72px;height:26px;padding:3px 16px 0;border-radius:13px;background:#434343;color:#fff;font-weight:700;pointer-events:none}
+#ask::after{content:"";position:absolute;left:50%;top:25px;margin-left:-6px;border:6px solid transparent;border-top-color:#434343}
+#slide{position:absolute;z-index:4;left:10px;bottom:36px;width:371px;height:88px;border-radius:15px;background:#5170d7;color:#fff;box-shadow:0 0 5px 1px #00000026;font:700 14px/21px -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;touch-action:none;transform:translateY(150px);transition:transform .5s cubic-bezier(.2,.9,.3,1)}
+#slide.in{transform:none}
+#slide>*{position:absolute;pointer-events:none}
+
+/* popup */
+#popup{z-index:20;background:#fff;transform:translateY(100%);visibility:hidden;transition:transform .42s cubic-bezier(.2,.85,.3,1),visibility 0s .42s;touch-action:pan-y}
+#popup.in{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.2,.85,.3,1)}
+.tr{position:absolute;top:0;left:0;width:780px;height:844px;transition:transform .48s cubic-bezier(.32,.72,0,1);will-change:transform}
+.pan{position:absolute;top:0;width:390px;height:844px;overflow:hidden}
+.fix{left:0}.fix.top{pointer-events:none}#dots{left:183px;top:686px;pointer-events:auto}#dots i{transition:background .3s}
+#popup.drag *{transition:none!important}
+.pan>*{position:absolute}
+.pan h2{left:45px;top:114px;width:300px;margin:0;text-align:center;font-size:28px;line-height:38px}
+.pan .beta{left:172px;top:74px;width:46px;height:24px;padding:4px 0;text-align:center}
+.pan p{margin:0;left:24px;width:342px;top:596px;text-align:center;font-size:16px;line-height:22px}
+.dots{display:flex;padding:18px 10px;margin:-18px -10px;gap:8px}.dots i{width:8px;height:8px;border-radius:9px;background:#fcebb1}.dots .on{background:#f7cd3d}
+.glow{border:0 solid;border-radius:40px;background:linear-gradient(120deg,#dfb2ff,#b9b4fb 45%,#5b9ce6);filter:blur(2.4px)}
+.tag{width:81px;height:53px;color:#fff;font:700 18px/1 Poppins,sans-serif}
+.tag img{position:absolute;left:1px;top:2px}.tag b{position:absolute;left:1.2px;width:78px;text-align:center;top:13.5px;transform:rotate(-.7deg)}.tag.t2 b{top:12.1px}
+.pp{left:115px;width:160px;height:42px;border-radius:36px;background:#fff;box-shadow:0 4px 30px #0000001a;display:flex;align-items:center;gap:6px;padding-left:12px;font-weight:700;font-size:16px}
+.pct{display:flex;align-items:center;gap:4px;height:22px;margin-top:4px;font-weight:900;font-size:20px;color:#5170d7}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.94)}}
+@keyframes bob{50%{transform:translateY(-5px)}}
+
+/* report */
+#report{background:#fbf9f5}
+#rs{position:absolute;inset:0;-webkit-overflow-scrolling:touch}
+#report .sb::before{content:"";position:absolute;inset:0;background:#fbf9f5;opacity:0;transition:opacity .2s}#report.off .sb::before{opacity:1}
+.days{position:absolute;top:137px;left:22px;width:346px;display:flex;justify-content:space-between}
+.days button{width:45px;height:45px;border-radius:50%;text-align:center;font-weight:500;font-size:16px;line-height:22px;display:block}
+.days i{display:block;font:400 10px/12px "DM Sans";color:#a1a1a1}.days [aria-current]{background:#f7cd3d;font-weight:700}
+.hd{position:absolute;left:0;top:0;width:390px;height:0}
+#body{background:url(a/repbg.png) top/390px 763px no-repeat;padding:205px 16px 101px;display:grid;gap:24px}
+.sec{display:flex;align-items:center;gap:8px;height:24px;padding-left:8px;margin-bottom:8px;color:#ae8a79;font-weight:700}
+.ai{position:relative;border:1px solid #cdbcfd;border-radius:16px;padding:16px;background:linear-gradient(150deg,#dab4fa33,#a1d0fb33),#fff}
+.ai>.spk{position:absolute;right:9px;bottom:7px}
+.cmp{padding:12px 12px 32px;border-radius:12px;margin-top:12px}
+.cmp .n{text-align:right;font-size:11px;line-height:14px}.n b,.avg b{display:block;font-size:22px;line-height:28px}
+.bar{height:10px;border-radius:9px;background:#fff;margin:4px 0 10px;overflow:hidden}.bar i{display:block;height:10px;border-radius:9px;background:linear-gradient(90deg,#9b75fb,#5197d8)}.bar .s{background:#b9c5ef}
+.met{background:#f8f8f8;border-radius:12px;padding:12px;margin-top:12px}
+.met small{font-size:10px;line-height:13px;color:#696969}
+.avg{font-size:11px;line-height:14px}
+.wk{position:relative;width:148px;height:54px;display:flex;gap:9px;padding:0 6px 18px 4px;align-items:flex-end}
+.wk i{width:12px;background:#bbd7e6;border-radius:2.5px 2.5px 0 0;position:relative;font:700 12px/16px "DM Sans";color:#a1a1a1;flex:none}
+.wk i:last-of-type{background:#8fbdd6;color:#565656}.wk i::after{content:attr(d);position:absolute;top:100%;left:-4px;width:20px;text-align:center;margin-top:2px}
+.wk u{position:absolute;left:0;right:0;border-top:1.5px dashed #1e7bac}
+.note{position:relative;width:100%;height:48px;display:block}
+.note .glow{position:absolute;inset:-2px 0;background:linear-gradient(120deg,#dfb2ff,#c3bdfb 45%,#8dbdf2)}
+.note .in{position:absolute;inset:1px 3px;border-radius:40px;background:#fff;display:flex;align-items:center;gap:12px;padding:0 6px 0 12px;font-weight:500;color:#696969;box-shadow:0 4px 32px #0000001a}
+.note .in span{flex:1}
+#sel{position:relative;width:199px;height:58px;background:#fff;border:1px solid #c6c6c6;border-radius:8px;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px}
+#sel span{flex:1;font-size:12px;line-height:16px}#sel b{display:block;font-weight:500;font-size:16px;line-height:22px}
+#menu{width:199px;margin-top:8px;background:#fff;border:1px solid #c6c6c6;border-radius:8px;overflow:hidden}
+#menu button{display:block;width:100%;height:44px;padding:0 12px;font-weight:500}#menu button:hover{background:#fdf5d8}#menu [aria-selected=true]{font-weight:700}
+#gen{flex:1;height:40px;font-size:14px}
+.spin{width:16px;height:16px;border-radius:50%;border:2.5px solid #43434333;border-top-color:#434343;animation:sp .8s linear infinite;margin-right:6px}@keyframes sp{to{transform:rotate(1turn)}}
+
+/* sheets */
+.sheet{z-index:15;transform:translateY(100%);visibility:hidden;transition:transform .4s cubic-bezier(.2,.85,.3,1),visibility 0s .4s}
+.sheet.in{transform:none;visibility:visible;transition:transform .4s cubic-bezier(.2,.85,.3,1)}
+#shade{position:absolute;inset:0;z-index:14;background:#0008;opacity:0;pointer-events:none;transition:opacity .3s}#shade.in{opacity:1;pointer-events:auto}
+#chat{background:#fbf9f5 url(a/chatbg.jpg) 0 0/100% 100%}
+#chat h2,#brief h2{margin:0;font-size:18px;line-height:26px;font-weight:500}
+#log{position:absolute;top:102px;bottom:103px;left:0;right:0;padding:16px 16px 12px}
+.m{max-width:358px;width:fit-content;background:#fff;border-radius:16px;padding:12px;white-space:pre-line;overflow-wrap:anywhere;animation:pop .3s backwards}
+.m.full1{width:100%}.m.me{margin-left:auto;background:#fae18b;max-width:290px}
+.m.pic{background:#fff}
+.t{font-size:10px;line-height:13px;color:#7c7c7c;margin:4px 0 16px}.t.me{text-align:right}.t.k{margin-bottom:8px}
+.qs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.pill{height:36px;padding:0 12px;border-radius:18px;background:#fdf5d8;border:1px solid #f7cd3d;box-shadow:0 2px 6px #0000001a;position:relative}
+.pill::after{content:"";position:absolute;inset:-4px 0}.pill:disabled{cursor:default}
+#bar{position:absolute;width:auto;left:16px;right:16px;bottom:54px;height:48px}
+#bar .in{padding-left:8px}
+#bar input{flex:1;height:44px;border:0;outline:0;background:none;font:400 16px/20px "DM Sans";color:#434343;user-select:text;-webkit-user-select:text}#bar input::placeholder{color:#8a8a8a}
+#bar button{width:36px;height:44px;display:grid;place-items:center;flex:none}
+#send i{width:32px;height:32px;border-radius:50%;background:#f7cd3d;display:grid;place-items:center}#send[hidden]{display:none}
+.typ{display:flex;gap:4px;padding:16px}.typ i{width:6px;height:6px;border-radius:9px;background:#a1a1a1;animation:bob .9s infinite}.typ i:nth-child(2){animation-delay:.12s}.typ i:nth-child(3){animation-delay:.24s}
+#brief{top:78px;border-radius:32px 32px 0 0;background:linear-gradient(100deg,#fbf9f5,#eff0fe)}
+#bs{position:absolute;inset:0;padding:32px 24px 34px}
+#brief h2{font-size:24px;line-height:34px;font-weight:700}
+#brief h3{margin:0 0 10px;font-size:16px;line-height:22px;color:#5170d7}
+.obs{border:1px solid #b9c5ef;border-radius:16px;background:#fff;padding:12px 16px;margin:12px 0}
+.obs ul{margin:0 0 14px;padding:0;list-style:none}.obs li{padding-left:11px;position:relative;margin-bottom:4px;overflow-wrap:anywhere}.obs li::before{content:"•";position:absolute;left:0}
+.obs small{display:block;font-size:10px;line-height:14px;color:#696969}.obs .new{animation:nw 2.4s .5s backwards;border-radius:6px}@keyframes nw{0%,60%{background:#fdf0c4}}
+.ch{position:relative;height:195px;background:#fff;border-radius:16px;margin-bottom:10px;font-size:10px;line-height:13px;color:#696969}
+.ch>*{position:absolute}.ch h4{margin:0;left:16px;top:12px;font-size:16px;line-height:22px;color:#ae8a79}.ch .n{right:16px;top:12px;text-align:right;color:#434343;font-size:11px}
+.ch b.l{font-size:11px;line-height:14px;color:#434343;white-space:nowrap}
+.two{display:flex;gap:12px;margin-top:24px}.two .btn{flex:1}.ghost{background:none;border:1px solid #c6c6c6}
+#toast{position:absolute;z-index:40;left:24px;right:24px;bottom:96px;padding:12px 16px;border-radius:12px;background:#434343;color:#fff;text-align:center;opacity:0;transform:translateY(12px);pointer-events:none;transition:.25s}#toast.in{opacity:1;transform:none;pointer-events:auto}
+#toast button{font-weight:700;color:#f7cd3d;margin-left:8px;padding:12px 6px;margin-block:-12px}
+.x{width:44px;height:44px;display:grid;place-items:center}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="turn">Turn your phone upright to view the prototype.</div><div id="stage">
+<nav id="rail" aria-label="Prototype steps"><h1>Health Brief Comms</h1><div id="steps"></div><p id="hint" aria-live="polite"></p><button id="again">Restart</button></nav>
+<div id="fit"><div id="bezel"><div id="app">
+
+<section class="scr" id="home">
+ <div class="sb"><b>9:41</b><img src="a/levels.svg" alt=""></div>
+ <img class="abs" style="left:20px;top:54px" src="a/logo.svg" alt="Furbo">
+ <button data-na="Pet profile" class="abs" style="left:250px;top:56px" aria-label="Archie"><img src="a/dog.png" width="44" alt=""></button>
+ <button data-na="Pet profile" class="abs" style="left:298px;top:60px" aria-label="Cat"><img src="a/cat.png" width="36" alt=""></button>
+ <button data-na="Pet profile" class="abs" style="left:342px;top:60px" aria-label="Add pet"><img src="a/paw.svg" alt=""></button>
+ <button data-na="2026 Pawprints" class="abs" style="left:0;top:103px;width:390px;height:48px;background:url(a/pawprints.jpg) 0/390px 48px"><span class="poppins" style="top:6px">Your 2026 Pawprints are here</span><span class="poppins" style="top:25px;font-size:11px;font-weight:600">Unwrap a year together</span><img class="abs" style="right:12px;top:10px;filter:drop-shadow(0 1.5px 2px #0003)" src="a/arrowCta.svg" alt=""></button>
+ <button data-na="Stickers" aria-label="Stickers" class="abs" style="left:0;top:151px;width:390px;height:48px;background:linear-gradient(97deg,#ffdd68 1%,#fdf5d8 55%,#fad5d0)"><img class="abs" style="left:9px;top:6px" width="372" src="a/stickers.png" alt=""></button>
+ <div id="live"><img src="a/live.jpg" width="390" alt="Live view: Archie and a cat on the living room rug"><span class="abs row" style="left:16px;top:12px;gap:6px">Live <img src="a/homeSm.svg" alt=""></span>
+  <button data-na="Camera power" class="abs" style="right:16px;top:12px" aria-label="Power"><img src="a/power.svg" alt=""></button>
+  <button data-na="Sound" class="abs" style="right:16px;top:180px" aria-label="Sound"><img src="a/sound.svg" alt=""></button>
+  <button data-na="Camera settings" class="room">Living room <span style="font-size:18px;font-weight:300">+</span></button></div>
+ <div id="promo"><img class="abs" src="a/tag.png" width="74" alt=""><div class="abs" style="left:80px;top:18px;font-weight:900;font-size:16px;color:#565656;white-space:nowrap">Last chance for <span style="color:#5170d7">40% off!</span></div><img class="abs" style="left:207px;top:36px;transform:rotate(2.6deg)" src="a/underline.svg" alt="">
+  <div class="abs" style="left:80px;top:44px;width:205px;font-weight:500;font-size:13px;line-height:18px">Don’t lose your Nanny—activate now to get the best deal!</div>
+  <button data-na="Keep Access" class="abs" style="left:290px;top:32px;width:92px;height:32px;border-radius:8px;background:#f7cd3d;font-weight:700;font-size:12px;text-align:center">Keep Access</button>
+  <img class="abs" style="left:366px;top:8px" src="a/exit.svg" alt=""></div>
+ <div id="feed" class="scroll"><button class="bub" data-more><span>Archie was last seen lying down on the couch @01:10 PM. I also saw Archie walking<span class="dd">...</span></span><img src="a/down.svg" alt=""></button><div id="clips"></div></div>
+ <div id="ask">Ask me!</div>
+ <nav class="nav" data-nav="home"></nav>
+ <button id="slide"><img style="left:27px;top:19px" width="50" src="a/nurse.png" alt=""><span style="left:82px;top:23px;width:246px">Hard to remember it all at the vet? Try the new Health Brief.</span><img style="left:327px;top:28px" src="a/rightArrow.svg" alt=""></button>
+ <div class="hi"></div>
+</section>
+
+<section class="scr" id="report" hidden>
+ <div class="sb"><b>9:41</b><img src="a/levels.svg" alt=""></div>
+ <div id="rs" class="scroll">
+  <div id="body"><div class="hd"><div class="abs" style="left:20px;top:62px;font-weight:500;font-size:22px;line-height:30px">Nanny Report</div>
+  <button data-na="Calendar" class="abs x" style="left:340px;top:55px" aria-label="Calendar"><img src="a/topCal.svg" alt=""></button>
+  <div class="abs" style="left:0;top:115px;width:390px;text-align:center;font-weight:500">December 2026</div>
+  <div class="days" id="days"></div></div>
+   <div><div class="sec">Daily Diary</div><div class="card"><button data-na="Diary video" class="abs" style="position:relative;display:block" aria-label="Play diary video"><img src="a/diary.jpg" width="326" height="187" style="border-radius:8px" alt="Archie asleep by the dresser"><img class="abs" style="left:145px;top:75px" src="a/play.svg" alt=""><img class="abs" style="left:304px;top:155px" src="a/dots.svg" alt=""></button>
+     <button class="row" style="gap:4px;margin-top:16px;width:100%" id="diary" aria-expanded="false"><span style="flex:1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden">Archie had a mellow day at home. Between naps, meals, and water breaks, he explored the living room, played with his toys, and barked at a few sounds outside. He took it easy most of the afternoon and was excited to see you walk through the door.</span><img src="a/down.svg" alt="" style="transition:.2s"></button></div>
+    <div class="ai" style="margin-top:16px"><div class="row sbt"><span class="row" style="gap:8px"><span><b>Trends · </b>Dec. 06 - Dec. 12</span><span class="beta">BETA</span></span><img src="a/info.svg" alt=""></div><p style="margin:12px 0 0">Barking: <b>58% more</b> than usual by Friday.<br><br>Calm until Wednesday, then his barking climbed every day through Friday. Well outside Archie’s usual range.<br><br><b>💡This weekend: </b> If he barks at the window, try closing the curtains for a day and compare his barking.</p><img class="spk" src="a/ai.svg" alt=""></div></div>
+   <div id="sA"></div><div id="sE"></div><div id="sB"></div>
+   <div style="margin-top:-8px;display:grid;gap:16px" id="hb"><button class="note" id="addNote"><span class="glow"></span><span class="in"><img src="a/clip.svg" alt=""><span>Add a health note</span><img src="a/face.png" width="36" alt=""></span></button>
+    <div class="ai" style="padding-bottom:36px"><b>Health Brief</b><div style="font-size:12px;line-height:16px;margin:3px 0 16px">Share Archie’s trend and logs to your vet.</div>
+     <div class="row" style="gap:20px"><button id="sel" aria-haspopup="listbox" aria-expanded="false"><img src="a/cal.svg" alt=""><span><b></b><em style="font-style:normal"></em></span><img src="a/expand.svg" alt=""></button><button class="btn" id="gen">Generate</button></div><div id="menu" role="listbox" hidden></div><img class="spk" src="a/ai.svg" alt=""></div>
+    <button data-na="Learn more" class="row" style="justify-content:center;gap:6px;font-size:12px;line-height:16px"><img src="a/info.svg" alt=""><span>Learn more about <span style="color:#1e7bac">Nanny Report</span></span></button></div>
+  </div></div>
+ <nav class="nav" data-nav="report"></nav><div class="hi"></div>
+</section>
+
+<section class="scr" id="popup" role="dialog" aria-label="Introducing Health Brief" inert><div class="pan fix bgx"><img src="a/g1a.png" style="left:0;top:40px" alt=""><img src="a/g1b.png" style="left:0;top:327px" alt=""></div><div class="tr"><div class="pan" style="left:0"><img src="a/phone1.png" width="271.3" style="left:59px;top:204px" alt=""></div><div class="pan" style="left:390px"><img src="a/phone1.png" width="271.3" style="left:59px;top:204px" alt=""></div></div><div class="pan fix bgx"><img src="a/wave.svg" style="left:1px;top:517px" alt=""></div><div class="pan fix"><span class="beta">BETA</span></div><div id="track" class="tr">
+ <div class="pan" style="left:0">
+  <h2>Be ready for your next vet visit</h2><img src="a/orb1.png" width="143" style="left:239.5px;top:209px" alt="Nanny in a nurse cap taking notes">
+  <p style="left:25px">Tell Furbo Nanny about <b>meds, vaccines, or anything unusual.</b> It all goes into Health Brief.</p>
+  <span class="pp" style="top:372px"><img src="a/meds.svg" alt="">Medications</span><span class="pp" style="top:422px"><img src="a/vacc.svg" alt="">Vaccines</span><span class="pp" style="top:472px"><img src="a/weight.svg" alt="">Weight</span>
+  <img src="a/star.svg" width="16" style="left:29px;top:377px" alt=""><img src="a/star.svg" style="left:316px;top:191px" alt="">
+  <span class="glow" style="left:50px;top:309px;width:292px;height:53px"></span><span style="left:52px;top:312px;width:288px;height:48px;border-radius:36px;background:#fff;display:flex;align-items:center;gap:11px;padding-left:13px;font-weight:700;font-size:19px"><img src="a/clip.svg" alt="">Add a health note!</span>
+  <span class="tag" style="left:52px;top:249px"><img src="a/badge1.svg" alt=""><b>New!</b></span></div>
+ <div class="pan" style="left:390px">
+  <h2>See what's changed</h2>
+  <span class="glow" style="border-radius:18px;left:44px;top:341px;width:230px;height:177px"></span><div style="left:47px;top:344px;width:224px;height:171px;border-radius:16px;background:#fff"><b class="abs" style="left:16px;top:16px;font-size:19px;line-height:21px;white-space:nowrap">Health Brief</b>
+   <div class="abs" style="left:16px;top:51px;font-weight:700;line-height:18px">Activity<span class="pct"><img src="a/dn.svg" alt="down">15%</span></div><div class="abs" style="left:93px;top:47px;width:113px;height:51px;overflow:hidden"><img src="a/chA.svg" alt=""></div>
+   <div class="abs" style="left:16px;top:108px;font-weight:700;line-height:18px">Eating<span class="pct"><img src="a/up.svg" alt="up">30%</span></div><div class="abs" style="left:95px;top:102px;width:114px;height:52px"><img src="a/chE.svg" alt=""></div></div>
+  <span class="tag t2" style="left:214px;top:319px;font-size:19.5px"><img src="a/badge2.svg" alt=""><b>New!</b></span>
+  <img src="a/orb2.png" width="133" style="left:239px;top:407px" alt="Nanny in a nurse cap presenting"><i style="left:285px;top:531px;width:42px;height:8px;border-radius:50%;background:#0002;filter:blur(2px)"></i>
+  <img src="a/star.svg" style="left:337px;top:379px" alt=""><img src="a/star.svg" style="left:36px;top:270px" alt="">
+  <p>Health Brief <b>identifies trends</b> in Furbo's observations and <b>organizes your notes</b> for your vet.</p>
+  <button class="btn" id="try" style="left:24px;top:718px;width:342px">Try Health Brief</button><div style="top:775px;width:390px;text-align:center;font:10px/12px Verdana,sans-serif">Beta feature. It may change or end.</div></div>
+ </div><div class="pan fix top"><button class="dots" id="dots" aria-label="Next page"><i></i><i></i></button></div><div class="sb"><b>9:41</b><img src="a/levels.svg" alt=""></div><div class="hi"></div></section>
+
+<div id="shade"></div>
+<section class="scr sheet" id="chat" role="dialog" aria-label="Nanny Chat" inert><div class="sb"><b>9:41</b><img src="a/levels.svg" alt=""></div>
+ <button class="abs x" style="left:6px;top:56px" id="chatX" aria-label="Close chat"><img src="a/down.svg" width="24" style="filter:brightness(.45)" alt=""></button><h2 class="abs" style="left:60px;right:60px;top:65px;text-align:center">Nanny Chat</h2>
+ <div id="log" class="scroll" aria-live="polite"></div>
+ <form class="note" id="bar"><span class="glow"></span><span class="in"><button type="button" id="att" aria-label="Attach photo"><img src="a/clip.svg" alt=""></button><input id="msg" autocomplete="off" placeholder="Tell Nanny what to log" aria-label="Tell Nanny what to log"><button id="send" aria-label="Send" hidden><i><svg width="16" height="16" fill="none" stroke="#434343" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></i></button></span></form>
+ <div class="abs" style="left:0;right:0;bottom:30px;text-align:center;font-size:11px;line-height:14px;color:#696969">Furbo Nanny uses AI, please check for accuracy.</div><div class="hi"></div></section>
+<section class="scr sheet" id="brief" role="dialog" aria-label="Health Brief" inert><div id="bs" class="scroll"></div><div class="hi"></div></section>
+<div id="toast" role="status"></div>
+</div></div></div></div>
+<script>
+const CH={"7":[{"l":"M 0 0 C 15.1 4.5 30.4 13.6 45.7 13.6 C 60.9 13.6 76.1 11.1 91.3 11.1 C 106.6 11.1 121.8 32.4 137 32.4 C 152.1 32.4 167.3 31 182.6 29.5 C 197.8 28 213.1 23.3 228.3 23.3 C 243.6 23.3 258.8 36.6 274 43.2","a":"M 0 0 C 15.1 4.5 30.4 13.6 45.7 13.6 C 60.9 13.6 76.1 11.1 91.3 11.1 C 106.6 11.1 121.8 32.4 137 32.4 C 152.1 32.4 167.3 31 182.6 29.5 C 197.8 28 213.1 23.3 228.3 23.3 C 243.6 23.3 258.8 36.6 274 43.2 L 274 50.5 L 0 50.5 L 0 0 Z","u":12.4,"h":0.0,"o":274.0},{"l":"M 0 43.2 C 15.1 36.0 30.4 28.8 45.7 21.6 C 60.9 14.4 76.1 0 91.3 0 C 106.6 0 121.8 0 137 0 C 152.1 0 167.3 16.2 182.6 21.6 C 197.8 27.0 213.1 32.4 228.3 32.4 C 243.6 32.4 258.8 32.4 274 32.4","a":"M 0 43.2 C 15.1 36.0 30.4 28.8 45.7 21.6 C 60.9 14.4 76.1 0 91.3 0 C 106.6 0 121.8 0 137 0 C 152.1 0 167.3 16.2 182.6 21.6 C 197.8 27.0 213.1 32.4 228.3 32.4 C 243.6 32.4 258.8 32.4 274 32.4 L 274 50.5 L 0 50.5 L 0 43.2 Z","u":11.3,"h":91.3,"o":0.0},{"l":"M 0 28.7 C 15.1 33.5 30.4 43.2 45.7 43.2 C 60.9 43.2 76.1 21.6 91.3 21.6 C 106.6 21.6 121.8 21.6 137 21.6 C 152.1 21.6 167.3 21.6 182.6 21.6 C 197.8 21.6 213.1 17.9 228.3 14.3 C 243.6 10.7 258.8 4.8 274 0","a":"M 0 28.7 C 15.1 33.5 30.4 43.2 45.7 43.2 C 60.9 43.2 76.1 21.6 91.3 21.6 C 106.6 21.6 121.8 21.6 137 21.6 C 152.1 21.6 167.3 21.6 182.6 21.6 C 197.8 21.6 213.1 17.9 228.3 14.3 C 243.6 10.7 258.8 4.8 274 0 L 274 50.5 L 0 50.5 L 0 28.7 Z","u":32.1,"h":274.0,"o":45.7},{"l":"M 0 0 C 15.1 11.8 30.4 35.7 45.7 35.7 C 60.9 35.7 76.1 28.2 91.3 28.2 C 106.6 28.2 121.8 43.2 137 43.2 C 152.1 43.2 167.3 39.1 182.6 35.7 C 197.8 32.2 213.1 22.5 228.3 22.5 C 243.6 22.5 258.8 35.0 274 41.2","a":"M 0 0 C 15.1 11.8 30.4 35.7 45.7 35.7 C 60.9 35.7 76.1 28.2 91.3 28.2 C 106.6 28.2 121.8 43.2 137 43.2 C 152.1 43.2 167.3 39.1 182.6 35.7 C 197.8 32.2 213.1 22.5 228.3 22.5 C 243.6 22.5 258.8 35.0 274 41.2 L 274 50.5 L 0 50.5 L 0 0 Z","u":43.2,"h":0.0,"o":137.0}],"14":[{"l":"M 0 0 C 7 3.5 14.1 10.8 21.1 10.8 C 28.1 10.8 35.1 7.5 42.2 6.4 C 49.2 5.3 56.2 4.0 63.2 4.0 C 70.3 4.0 77.3 4.7 84.3 4.8 C 91.3 5.0 98.4 4.7 105.4 6 C 112.4 7.2 119.4 19.3 126.5 20.5 C 133.5 21.6 140.5 21.6 147.5 21.6 C 154.5 21.6 161.6 20.7 168.6 20.7 C 175.6 20.7 182.6 25.1 189.6 26.8 C 196.6 28.4 203.7 28.2 210.8 31 C 217.8 33.7 224.8 43.2 231.8 43.2 C 238.9 43.2 245.8 40.7 252.8 40.7 C 259.8 40.7 267 42.2 274 42.9","a":"M 0 0 C 7 3.5 14.1 10.8 21.1 10.8 C 28.1 10.8 35.1 7.5 42.2 6.4 C 49.2 5.3 56.2 4.0 63.2 4.0 C 70.3 4.0 77.3 4.7 84.3 4.8 C 91.3 5.0 98.4 4.7 105.4 6 C 112.4 7.2 119.4 19.3 126.5 20.5 C 133.5 21.6 140.5 21.6 147.5 21.6 C 154.5 21.6 161.6 20.7 168.6 20.7 C 175.6 20.7 182.6 25.1 189.6 26.8 C 196.6 28.4 203.7 28.2 210.8 31 C 217.8 33.7 224.8 43.2 231.8 43.2 C 238.9 43.2 245.8 40.7 252.8 40.7 C 259.8 40.7 267 42.2 274 42.9 L 274 50.5 L 0 50.5 L 0 0 Z","u":11.3,"h":0.0,"o":231.9},{"l":"M 0 10.8 C 7 10.8 14.1 10.8 21.1 10.8 C 28.1 10.8 35.1 0 42.2 0 C 49.2 0 56.2 0 63.2 0 C 70.3 0 77.3 21.6 84.3 21.6 C 91.3 21.6 98.4 10.8 105.4 10.8 C 112.4 10.8 119.4 21.6 126.5 21.6 C 133.5 21.6 140.5 21.6 147.5 21.6 C 154.5 21.6 161.6 21.6 168.6 21.6 C 175.6 21.6 182.6 32.4 189.6 32.4 C 196.6 32.4 203.7 21.6 210.8 21.6 C 217.8 21.6 224.8 21.6 231.8 21.6 C 238.9 21.6 245.8 43.2 252.8 43.2 C 259.8 43.2 267 43.2 274 43.2","a":"M 0 10.8 C 7 10.8 14.1 10.8 21.1 10.8 C 28.1 10.8 35.1 0 42.2 0 C 49.2 0 56.2 0 63.2 0 C 70.3 0 77.3 21.6 84.3 21.6 C 91.3 21.6 98.4 10.8 105.4 10.8 C 112.4 10.8 119.4 21.6 126.5 21.6 C 133.5 21.6 140.5 21.6 147.5 21.6 C 154.5 21.6 161.6 21.6 168.6 21.6 C 175.6 21.6 182.6 32.4 189.6 32.4 C 196.6 32.4 203.7 21.6 210.8 21.6 C 217.8 21.6 224.8 21.6 231.8 21.6 C 238.9 21.6 245.8 43.2 252.8 43.2 C 259.8 43.2 267 43.2 274 43.2 L 274 50.5 L 0 50.5 L 0 10.8 Z","u":15.1,"h":42.1,"o":252.9},{"l":"M 0 43.2 C 7 36.0 14.1 21.7 21.1 21.7 C 28.1 21.7 35.1 43.2 42.2 43.2 C 49.2 43.2 56.2 43.2 63.2 43.2 C 70.3 43.2 77.3 43.2 84.3 43.2 C 91.3 43.2 98.4 28.9 105.4 21.7 C 112.4 14.5 119.4 0 126.5 0 C 133.5 0 140.5 21.7 147.5 21.7 C 154.5 21.7 161.6 0 168.6 0 C 175.6 0 182.6 0 189.6 0 C 196.6 0 203.7 3.6 210.8 5.4 C 217.8 7.2 224.8 6.9 231.8 10.8 C 238.9 14.8 245.8 29.1 252.8 29.1 C 259.8 29.1 267 15.5 274 8.6","a":"M 0 43.2 C 7 36.0 14.1 21.7 21.1 21.7 C 28.1 21.7 35.1 43.2 42.2 43.2 C 49.2 43.2 56.2 43.2 63.2 43.2 C 70.3 43.2 77.3 43.2 84.3 43.2 C 91.3 43.2 98.4 28.9 105.4 21.7 C 112.4 14.5 119.4 0 126.5 0 C 133.5 0 140.5 21.7 147.5 21.7 C 154.5 21.7 161.6 0 168.6 0 C 175.6 0 182.6 0 189.6 0 C 196.6 0 203.7 3.6 210.8 5.4 C 217.8 7.2 224.8 6.9 231.8 10.8 C 238.9 14.8 245.8 29.1 252.8 29.1 C 259.8 29.1 267 15.5 274 8.6 L 274 50.5 L 0 50.5 L 0 43.2 Z","u":31.4,"h":126.5,"o":0.0},{"l":"M 0 35.2 C 7 34.1 14.1 31.8 21.1 31.8 C 28.1 31.8 35.1 43.2 42.2 43.2 C 49.2 43.2 56.2 35.3 63.2 31.8 C 70.3 28.3 77.3 22.2 84.3 22.2 C 91.3 22.2 98.4 28.7 105.4 28.7 C 112.4 28.7 119.4 23.1 126.5 20.7 C 133.5 18.3 140.5 16.7 147.5 14.3 C 154.5 11.9 161.6 8.8 168.6 6.4 C 175.6 4 182.6 0 189.6 0 C 196.6 0 203.7 14.3 210.8 14.3 C 217.8 14.3 224.8 12 231.8 12 C 238.9 12 245.8 12.1 252.8 12.6 C 259.8 13.1 267 14.3 274 15.1","a":"M 0 35.2 C 7 34.1 14.1 31.8 21.1 31.8 C 28.1 31.8 35.1 43.2 42.2 43.2 C 49.2 43.2 56.2 35.3 63.2 31.8 C 70.3 28.3 77.3 22.2 84.3 22.2 C 91.3 22.2 98.4 28.7 105.4 28.7 C 112.4 28.7 119.4 23.1 126.5 20.7 C 133.5 18.3 140.5 16.7 147.5 14.3 C 154.5 11.9 161.6 8.8 168.6 6.4 C 175.6 4 182.6 0 189.6 0 C 196.6 0 203.7 14.3 210.8 14.3 C 217.8 14.3 224.8 12 231.8 12 C 238.9 12 245.8 12.1 252.8 12.6 C 259.8 13.1 267 14.3 274 15.1 L 274 50.5 L 0 50.5 L 0 35.2 Z","u":32.8,"h":189.7,"o":42.1}],"30":[{"l":"M 0 0 C 3.0 1.1 6.2 1.5 9.3 3.2 C 12.5 4.9 15.6 10.3 18.8 10.3 C 21.9 10.3 25.1 9.8 28.2 9.1 C 31.4 8.4 34.5 6.0 37.7 6.0 C 40.8 6.0 44.1 8.3 47.2 9.1 C 50.4 9.9 53.5 11 56.7 11 C 59.8 11 62.9 5.7 66.0 3.9 C 69.2 2.1 72.3 0 75.5 0 C 78.6 0 81.9 3.2 85 4.5 C 88.2 5.7 91.2 7.5 94.5 7.5 C 97.5 7.5 100.8 5.6 103.9 5.6 C 107.1 5.6 110.2 8.3 113.4 10.6 C 116.5 12.9 119.7 18.6 122.8 19.5 C 126.0 20.1 129.1 20.2 132.3 20.2 C 135.4 20.2 138.5 17 141.6 17 C 144.8 17 147.9 19.2 151.1 20.5 C 154.2 21.7 157.5 24.1 160.6 24.1 C 163.8 24.1 166.9 20.6 170.1 19.7 C 173.2 18.7 176.4 18.3 179.5 18.3 C 182.7 18.3 185.7 23.4 189 25.5 C 192.0 27.5 195.2 30.7 198.3 30.7 C 201.5 30.7 204.6 29.3 207.8 29.3 C 210.9 29.3 214.2 31.3 217.3 33.2 C 220.5 35.1 223.6 41 226.8 41 C 229.9 41 233.0 41 236.1 41 C 239.3 41 242.4 36.4 245.6 36.4 C 248.7 36.4 252.0 37.4 255.1 38.5 C 258.3 39.7 261.4 43.2 264.6 43.2 C 267.7 43.2 270.9 41.5 274 40.7","a":"M 0 0 C 3.0 1.1 6.2 1.5 9.3 3.2 C 12.5 4.9 15.6 10.3 18.8 10.3 C 21.9 10.3 25.1 9.8 28.2 9.1 C 31.4 8.4 34.5 6.0 37.7 6.0 C 40.8 6.0 44.1 8.3 47.2 9.1 C 50.4 9.9 53.5 11 56.7 11 C 59.8 11 62.9 5.7 66.0 3.9 C 69.2 2.1 72.3 0 75.5 0 C 78.6 0 81.9 3.2 85 4.5 C 88.2 5.7 91.2 7.5 94.5 7.5 C 97.5 7.5 100.8 5.6 103.9 5.6 C 107.1 5.6 110.2 8.3 113.4 10.6 C 116.5 12.9 119.7 18.6 122.8 19.5 C 126.0 20.1 129.1 20.2 132.3 20.2 C 135.4 20.2 138.5 17 141.6 17 C 144.8 17 147.9 19.2 151.1 20.5 C 154.2 21.7 157.5 24.1 160.6 24.1 C 163.8 24.1 166.9 20.6 170.1 19.7 C 173.2 18.7 176.4 18.3 179.5 18.3 C 182.7 18.3 185.7 23.4 189 25.5 C 192.0 27.5 195.2 30.7 198.3 30.7 C 201.5 30.7 204.6 29.3 207.8 29.3 C 210.9 29.3 214.2 31.3 217.3 33.2 C 220.5 35.1 223.6 41 226.8 41 C 229.9 41 233.0 41 236.1 41 C 239.3 41 242.4 36.4 245.6 36.4 C 248.7 36.4 252.0 37.4 255.1 38.5 C 258.3 39.7 261.4 43.2 264.6 43.2 C 267.7 43.2 270.9 41.5 274 40.7 L 274 50.5 L 0 50.5 L 0 0 Z","u":6.3,"h":0.0,"o":264.5},{"l":"M 0 10.8 C 3.0 14.4 6.2 21.6 9.3 21.6 C 12.5 21.6 15.6 14.4 18.8 10.8 C 21.9 7.2 25.1 0 28.2 0 C 31.4 0 34.5 0 37.7 0 C 40.8 0 44.1 10.8 47.2 10.8 C 50.4 10.8 53.5 10.8 56.7 10.8 C 59.8 10.8 62.9 0 66.0 0 C 69.2 0 72.3 7.2 75.5 10.8 C 78.6 14.4 81.9 21.6 85 21.6 C 88.2 21.6 91.2 21.6 94.5 21.6 C 97.5 21.6 100.8 10.8 103.9 10.8 C 107.1 10.8 110.2 21.6 113.4 21.6 C 116.5 21.6 119.7 21.6 122.8 21.6 C 126.0 21.6 129.1 10.8 132.3 10.8 C 135.4 10.8 138.5 10.8 141.6 10.8 C 144.8 10.8 147.9 21.6 151.1 21.6 C 154.2 21.6 157.5 21.6 160.6 21.6 C 163.8 21.6 166.9 21.6 170.1 21.6 C 173.2 21.6 176.4 32.4 179.5 32.4 C 182.7 32.4 185.7 32.4 189 32.4 C 192.0 32.4 195.2 32.4 198.3 32.4 C 201.5 32.4 204.6 21.6 207.8 21.6 C 210.9 21.6 214.2 32.4 217.3 32.4 C 220.5 32.4 223.6 32.4 226.8 32.4 C 229.9 32.4 233.0 21.6 236.1 21.6 C 239.3 21.6 242.4 28.8 245.6 32.4 C 248.7 36.0 252.0 43.2 255.1 43.2 C 258.3 43.2 261.4 43.2 264.6 43.2 C 267.7 43.2 270.9 43.2 274 43.2","a":"M 0 10.8 C 3.0 14.4 6.2 21.6 9.3 21.6 C 12.5 21.6 15.6 14.4 18.8 10.8 C 21.9 7.2 25.1 0 28.2 0 C 31.4 0 34.5 0 37.7 0 C 40.8 0 44.1 10.8 47.2 10.8 C 50.4 10.8 53.5 10.8 56.7 10.8 C 59.8 10.8 62.9 0 66.0 0 C 69.2 0 72.3 7.2 75.5 10.8 C 78.6 14.4 81.9 21.6 85 21.6 C 88.2 21.6 91.2 21.6 94.5 21.6 C 97.5 21.6 100.8 10.8 103.9 10.8 C 107.1 10.8 110.2 21.6 113.4 21.6 C 116.5 21.6 119.7 21.6 122.8 21.6 C 126.0 21.6 129.1 10.8 132.3 10.8 C 135.4 10.8 138.5 10.8 141.6 10.8 C 144.8 10.8 147.9 21.6 151.1 21.6 C 154.2 21.6 157.5 21.6 160.6 21.6 C 163.8 21.6 166.9 21.6 170.1 21.6 C 173.2 21.6 176.4 32.4 179.5 32.4 C 182.7 32.4 185.7 32.4 189 32.4 C 192.0 32.4 195.2 32.4 198.3 32.4 C 201.5 32.4 204.6 21.6 207.8 21.6 C 210.9 21.6 214.2 32.4 217.3 32.4 C 220.5 32.4 223.6 32.4 226.8 32.4 C 229.9 32.4 233.0 21.6 236.1 21.6 C 239.3 21.6 242.4 28.8 245.6 32.4 C 248.7 36.0 252.0 43.2 255.1 43.2 C 258.3 43.2 261.4 43.2 264.6 43.2 C 267.7 43.2 270.9 43.2 274 43.2 L 274 50.5 L 0 50.5 L 0 10.8 Z","u":11.3,"h":28.3,"o":255.1},{"l":"M 0 28.7 C 3.0 28.7 6.2 28.7 9.3 28.7 C 12.5 28.7 15.6 14.3 18.8 14.3 C 21.9 14.3 25.1 14.3 28.2 14.3 C 31.4 14.3 34.5 23.9 37.7 28.7 C 40.8 33.5 44.1 43.2 47.2 43.2 C 50.4 43.2 53.5 28.7 56.7 28.7 C 59.8 28.7 62.9 28.7 66.0 28.7 C 69.2 28.7 72.3 43.2 75.5 43.2 C 78.6 43.2 81.9 33.5 85 28.7 C 88.2 23.9 91.2 14.3 94.5 14.3 C 97.5 14.3 100.8 14.3 103.9 14.3 C 107.1 14.3 110.2 14.3 113.4 14.3 C 116.5 14.3 119.7 0 122.8 0 C 126.0 0 129.1 0 132.3 0 C 135.4 0 138.5 14.3 141.6 14.3 C 144.8 14.3 147.9 14.3 151.1 14.3 C 154.2 14.3 157.5 0 160.6 0 C 163.8 0 166.9 0 170.1 0 C 173.2 0 176.4 0 179.5 0 C 182.7 0 185.7 0 189 0 C 192.0 0 195.2 0.6 198.3 0.8 C 201.5 1.0 204.6 0.7 207.8 1.8 C 210.9 3.1 214.2 10.6 217.3 12.8 C 220.5 15.1 223.6 15.3 226.8 15.3 C 229.9 15.3 233.0 9.1 236.1 9.1 C 239.3 9.1 242.4 17.9 245.6 20.1 C 248.7 22.4 252.0 22.5 255.1 22.5 C 258.3 22.5 261.4 18.3 264.6 16.2 C 267.7 14.2 270.9 12.2 274 10.1","a":"M 0 28.7 C 3.0 28.7 6.2 28.7 9.3 28.7 C 12.5 28.7 15.6 14.3 18.8 14.3 C 21.9 14.3 25.1 14.3 28.2 14.3 C 31.4 14.3 34.5 23.9 37.7 28.7 C 40.8 33.5 44.1 43.2 47.2 43.2 C 50.4 43.2 53.5 28.7 56.7 28.7 C 59.8 28.7 62.9 28.7 66.0 28.7 C 69.2 28.7 72.3 43.2 75.5 43.2 C 78.6 43.2 81.9 33.5 85 28.7 C 88.2 23.9 91.2 14.3 94.5 14.3 C 97.5 14.3 100.8 14.3 103.9 14.3 C 107.1 14.3 110.2 14.3 113.4 14.3 C 116.5 14.3 119.7 0 122.8 0 C 126.0 0 129.1 0 132.3 0 C 135.4 0 138.5 14.3 141.6 14.3 C 144.8 14.3 147.9 14.3 151.1 14.3 C 154.2 14.3 157.5 0 160.6 0 C 163.8 0 166.9 0 170.1 0 C 173.2 0 176.4 0 179.5 0 C 182.7 0 185.7 0 189 0 C 192.0 0 195.2 0.6 198.3 0.8 C 201.5 1.0 204.6 0.7 207.8 1.8 C 210.9 3.1 214.2 10.6 217.3 12.8 C 220.5 15.1 223.6 15.3 226.8 15.3 C 229.9 15.3 233.0 9.1 236.1 9.1 C 239.3 9.1 242.4 17.9 245.6 20.1 C 248.7 22.4 252.0 22.5 255.1 22.5 C 258.3 22.5 261.4 18.3 264.6 16.2 C 267.7 14.2 270.9 12.2 274 10.1 L 274 50.5 L 0 50.5 L 0 28.7 Z","u":35.9,"h":122.8,"o":47.2},{"l":"M 0 35.2 C 3.0 35.2 6.2 35.2 9.3 35.2 C 12.5 35.2 15.6 31.8 18.8 31.8 C 21.9 31.8 25.1 36.3 28.2 38.2 C 31.4 40.1 34.5 43.2 37.7 43.2 C 40.8 43.2 44.1 37.6 47.2 35.2 C 50.4 32.8 53.5 28.7 56.7 28.7 C 59.8 28.7 62.9 31.8 66.0 31.8 C 69.2 31.8 72.3 31.8 75.5 30.2 C 78.6 28.6 81.9 23.7 85 22.2 C 88.2 20.7 91.2 20.7 94.5 20.7 C 97.5 20.7 100.8 28.7 103.9 28.7 C 107.1 28.7 110.2 28.7 113.4 28.7 C 116.5 28.7 119.7 20.7 122.8 20.7 C 126.0 20.7 129.1 20.7 132.3 20.7 C 135.4 20.7 138.5 23.8 141.6 23.8 C 144.8 23.8 147.9 17.5 151.1 14.3 C 154.2 11.1 157.5 4.6 160.6 4.6 C 163.8 4.6 166.9 5.9 170.1 6.4 C 173.2 6.9 176.4 7.9 179.5 7.9 C 182.7 7.9 185.7 0 189 0 C 192.0 0 195.2 3.5 198.3 5.5 C 201.5 7.7 204.6 11.3 207.8 12.8 C 210.9 14.2 214.2 14.3 217.3 14.3 C 220.5 14.3 223.6 10.8 226.8 10.8 C 229.9 10.8 233.0 11.5 236.1 12.3 C 239.3 13.1 242.4 15.6 245.6 15.6 C 248.7 15.6 252.0 13.3 255.1 12.3 C 258.3 11.3 261.4 9.8 264.6 9.8 C 267.7 9.8 270.9 12.8 274 14.3","a":"M 0 35.2 C 3.0 35.2 6.2 35.2 9.3 35.2 C 12.5 35.2 15.6 31.8 18.8 31.8 C 21.9 31.8 25.1 36.3 28.2 38.2 C 31.4 40.1 34.5 43.2 37.7 43.2 C 40.8 43.2 44.1 37.6 47.2 35.2 C 50.4 32.8 53.5 28.7 56.7 28.7 C 59.8 28.7 62.9 31.8 66.0 31.8 C 69.2 31.8 72.3 31.8 75.5 30.2 C 78.6 28.6 81.9 23.7 85 22.2 C 88.2 20.7 91.2 20.7 94.5 20.7 C 97.5 20.7 100.8 28.7 103.9 28.7 C 107.1 28.7 110.2 28.7 113.4 28.7 C 116.5 28.7 119.7 20.7 122.8 20.7 C 126.0 20.7 129.1 20.7 132.3 20.7 C 135.4 20.7 138.5 23.8 141.6 23.8 C 144.8 23.8 147.9 17.5 151.1 14.3 C 154.2 11.1 157.5 4.6 160.6 4.6 C 163.8 4.6 166.9 5.9 170.1 6.4 C 173.2 6.9 176.4 7.9 179.5 7.9 C 182.7 7.9 185.7 0 189 0 C 192.0 0 195.2 3.5 198.3 5.5 C 201.5 7.7 204.6 11.3 207.8 12.8 C 210.9 14.2 214.2 14.3 217.3 14.3 C 220.5 14.3 223.6 10.8 226.8 10.8 C 229.9 10.8 233.0 11.5 236.1 12.3 C 239.3 13.1 242.4 15.6 245.6 15.6 C 248.7 15.6 252.0 13.3 255.1 12.3 C 258.3 11.3 261.4 9.8 264.6 9.8 C 267.7 9.8 270.9 12.8 274 14.3 L 274 50.5 L 0 50.5 L 0 35.2 Z","u":36.7,"h":189.0,"o":37.8}]};
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),app=$('app');
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let H=844,cur='slide-up',seen=false,pan=0,range=30,notes=[],timers=[];
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+
+// ---- content from the Figma file
+const STEPS=[['slide-up','Homepage slide-up','Tap the blue slide-up. Swipe it down to dismiss.'],['popup-1','Popup, page 1','Tap or swipe left for the next page.'],['popup-2','Popup, page 2','Swipe right to go back, or tap Try Health Brief.'],['health-brief','Health Brief anchor','Add a health note, change the date range, or tap Generate.'],['nanny-chat','Add a health note','Pick a topic. A sample answer is filled in; edit it or press send. Notes you log show up in the brief.'],['generated-brief','Generated brief','Scroll the brief. Close it with the X to try another range.']];
+const R={7:{t:'Last 7 days',d:'Dec. 6 - Dec. 12',x:['Dec. 6','Dec. 8','Dec. 10','Dec. 12'],
+ f:[['Activity -10%','337 → 303 times/day avg.'],['Eating -13%','8 → 7 times/day avg.'],['Drinking +18%','8 → 10 times/day avg.'],['Barking +19%','42 → 50 times/day avg.'],['Scratching','12 times/week avg.'],['Licking','5 times/week avg.'],['Chewing','8 times/week avg.']],stool:'3 times</b> since Dec. 7.',
+ c:[[303,379,'Dec. 6',231,'Dec. 12'],[7,9,'Dec. 8',5,'Dec. 6'],[10,13,'Dec. 12',7,'Dec. 7'],[50,65,'Dec. 6',42,'Dec. 9']]},
+14:{t:'Last 14 days',d:'Nov. 29 - Dec. 12',x:['Nov. 29','Dec. 5','Dec. 12'],
+ f:[['Activity -7%','330 → 306 times/day avg.'],['Eating -8%','8 → 7 times/day avg.'],['Drinking +16%','8 → 10 times/day avg.'],['Barking +18%','39 → 46 times/day avg.'],['Scratching','10 times/week avg.'],['Licking','6 times/week avg.'],['Chewing','7 times/week avg.']],stool:'5 times</b> since Dec. 1.',
+ c:[[306,361,'Nov. 29',239,'Dec. 10'],[7,9,'Dec. 1',5,'Dec. 11'],[10,13,'Dec. 5',7,'Nov. 29'],[46,68,'Dec. 8',30,'Dec. 1']]},
+30:{t:'Last 30 days',d:'Nov. 13 - Dec. 12',x:['Nov. 13','Nov. 23','Dec. 2','Dec. 12'],
+ f:[['Activity -11%','340 → 302 times/day avg.'],['Eating -13%','8 → 7 times/day avg.'],['Drinking +22%','9 → 11 times/day avg.'],['Barking +29%','39 → 46 times/day avg.'],['Scratching','9 times/week avg.'],['Licking','5 times/week avg.'],['Chewing','6 times/week avg.']],stool:'5 times</b> since Dec. 1.',
+ c:[[302,357,'Nov. 13',235,'Dec. 11'],[7,9,'Nov. 16',5,'Dec. 10'],[11,14,'Nov. 26',8,'Nov. 18'],[49,72,'Dec. 3',32,'Nov. 17']]}};
+const T={weight:{q:'⚖️ Log weight',a:'How much did Archie weigh? You can enter it in lb or kg.',s:'4.2 kg'},
+food:{q:'🍽️ Log food & appetite',a:'Did Archie try a new food or eat more or less than usual? 🍽️\nSend a photo of his new kibble or its nutrition label, and I’ll log it.',s:''},
+potty:{q:'💩 Log potty changes',a:'What did you notice at potty time? For example, softer poop, more trips, or an accident.',s:'Softer stool today',r:'Got it! I’ve added it to Archie’s health log. 📝\nKeep logging potty changes so we can spot patterns early and stay on top of how he’s doing.',n:'Potty'},
+meds:{q:'💊 Log meds & vaccines',a:'What medicine or vaccine did Archie get, and when?',s:'Frontline today',r:'Got it! I’ve logged today’s Frontline dose. 📝\nYou can ask me about Archie’s past Frontline doses anytime.',n:'Meds & vaccines'},
+other:{q:'🔍 Log other observations',a:'Anything different about Archie’s energy, walks, scratching, licking, or sleep? 🐾',s:'Archie didn’t want to walk as far today and wanted to come back earlier. Not sure if it’s too cold.',r:'Thanks for letting me know, I’ve added it to Archie’s health log. 📝\nThe cold might be a factor. Over the next few days, let me know if Archie keeps cutting walks short or seems less playful.',n:'Observation'}};
+
+// ---- static bits
+$('steps').innerHTML=STEPS.map(s=>`<button data-go="${s[0]}">${s[1]}</button>`).join('');
+$('days').innerHTML=['06','07','08','09','10','11','12'].map((d,i)=>`<button ${i==6?'aria-current="date"':'data-na="Other report dates"'}><i>${'SMTWTFS'[i]}</i>${d}</button>`).join('');
+$('clips').innerHTML=[['clip1','Walking toward the couch @01:08 PM'],['clip2','Lying down on the couch @01:10 PM']].map(c=>`<div class="clip"><b>🎬 ${c[1]}</b><img src="a/${c[0]}.jpg" alt=""><button data-like aria-pressed="false" aria-label="Like clip"><svg width="28" height="28"><path d="M14 23.5C8 18.8 3.8 15.300 3.800 10.700 3.800 7.500 6.200 5.200 9.100 5.200c2 0 3.800 1.100 4.900 2.900 1.100-1.800 2.900-2.900 4.900-2.900 2.900 0 5.300 2.300 5.300 5.500 0 4.600-4.200 8.100-10.200 12.800z"/></svg></button></div>`).join('')+'<div style="font-size:10px;color:#7c7c7c;margin-top:4px">01:15 PM</div>';
+for(const n of document.querySelectorAll('[data-nav]')){const h=n.dataset.nav=='home',b=(i,l,a)=>`<button ${a} aria-label="${l}"><img src="a/${i}.svg" alt=""></button>`;
+ n.innerHTML=b('nHome','Home',h?'aria-current="page"':'data-tab="home"')+b('nVideo','Videos','data-na="Videos"')+(h?'<button class="orb" data-ask aria-label="Nanny Chat"><img src="a/nanny.png" width="56" alt=""></button>':'')+b('nReport','Nanny Report',h?'data-tab="report"':'aria-current="page"')+b('nMenu','Menu','data-na="Menu"')}
+const sec=(t)=>`<div class="sec">${t}<span class="beta">BETA</span></div>`,
+cmp=(a,b,p,q)=>`<div class="ai cmp"><div class="row sbt"><b>Archie</b><span class="n"><b>${a}</b>times today</span></div><div class="bar"><i style="width:${p}%"></i></div><div class="row sbt"><b class="row" style="gap:6px">Similar dogs <img src="a/info.svg" alt=""></b><span class="n"><b>${b}</b>times/day avg.</span></div><div class="bar" style="margin-bottom:0"><i class="s" style="width:${q}%"></i></div><img class="spk" src="a/ai.svg" alt=""></div>`,
+met=(t,i,v,h,y)=>`<div class="met"><div class="row sbt" style="align-items:flex-start"><b style="font-size:16px;line-height:22px">${t}</b><small>Last 7 days</small></div><div class="row sbt" style="margin-top:4px"><span class="row" style="gap:6px"><img src="a/${i}.svg" alt=""><span class="avg"><b>${v}</b>times avg.</span></span><span class="wk" aria-hidden="true">${h.map((x,k)=>`<i style="height:${x}px" d="${'SMTWTFS'[k]}"></i>`).join('')}<u style="top:${y}px"></u></span></div></div>`;
+$('sA').innerHTML=sec('Activity')+`<div class="card">Archie was <b>active 150 times</b> today, <b>less than similar dogs.</b>${cmp(150,350,57,100)+met('Activity','iAct',303,[27,24,25,20,21,23,18],18)}</div>`;
+$('sE').innerHTML=sec('Eating & Drinking')+`<div class="card">Archie ate <b>9 times</b> and drank <b>13 times</b> today.${met('Eating','iEat',7,[14,22,28,28,22,18,18],14)+met('Drinking','iDrink',10,[28,23,31,28,28,31,36],13)}<button data-na="Eating and drinking videos" class="row" style="gap:6px;height:32px;margin-top:10px;font-size:12px"><img src="a/iVid.svg" alt=""><span>View <span class="lnk">Eating</span> and <span class="lnk">Drinking</span> videos</span></button></div>`;
+$('sB').innerHTML=sec('Barking')+`<div class="card">Archie barked <b>45 times</b> today, <b>more than similar dogs</b>.${cmp(45,20,100,52)+met('Barking','iBark',50,[36,24,25,20,21,23,18],13)}<button data-na="Calm My Pet" class="row" style="gap:4px;height:34px;margin-top:12px;font-size:12px"><img src="a/iMusic.svg" alt=""><span>Ease your pets' nerves with <span class="lnk">Calm My Pet</span></span></button></div>`;
+
+// ---- navigation
+const show=(id,on)=>{$(id).classList.toggle('in',on);$(id).inert=!on};
+const mark=s=>{cur=s;for(const b of $('steps').children)b.dataset.go==s?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current');$('hint').textContent=STEPS.find(x=>x[0]==s)[2]};
+const base=s=>{$('home').hidden=s!='home';$('report').hidden=s!='report'};
+const setPan=(i,dx=0)=>{pan=i;const k=Math.min(1,H/814),at=i-dx/390;document.querySelectorAll('.tr').forEach(e=>e.style.transform=`translate3d(${-390*at}px,0,0)`);
+ document.querySelectorAll('.pan').forEach(p=>{p.style.transform=k<1?`scale(${p.classList.contains('bgx')?1:k},${k})`:'';p.style.transformOrigin='50% 0'});
+ [...$('track').children].forEach((p,n)=>{p.inert=n!=i});
+ [...$('dots').children].forEach((d,n)=>d.classList.toggle('on',n==Math.round(at)));$('dots').setAttribute('aria-label',i?'Previous page':'Next page')};
+const closeAll=()=>{['popup','chat','brief'].forEach(i=>show(i,false));$('shade').classList.remove('in');$('menu').hidden=true;$('sel').setAttribute('aria-expanded','false');document.activeElement?.blur?.()};
+const home=()=>{closeAll();base('home');$('slide').classList.remove('in');if(!seen)later(()=>cur=='slide-up'&&$('slide').classList.add('in'),700);mark('slide-up')};
+const popup=i=>{closeAll();base('report');$('rs').scrollTop=0;show('popup',true);seen=true;setPan(i);mark('popup-'+(i+1))};
+const anchor=smooth=>{closeAll();base('report');seen=true;setPan(pan);const y=H<800?1e5:$('sB').offsetTop-62;later(()=>$('rs').scrollTo({top:y,behavior:smooth&&!calm.matches?'smooth':'auto'}),smooth?300:0);mark('health-brief')};
+const chat=()=>{show('brief',false);$('shade').classList.remove('in');if(!$('log').children.length)startChat();show('chat',true);mark('nanny-chat')};
+const brief=()=>{show('chat',false);drawBrief();show('brief',true);$('bs').scrollTop=0;$('shade').classList.add('in');mark('generated-brief')};
+const go=s=>{timers.forEach(clearTimeout);timers=[];busy(false);if(s=='slide-up'){seen=false;home()}else if(s=='popup-1')popup(0);else if(s=='popup-2')popup(1);else if(s=='health-brief')anchor(false);else{anchor(false);s=='nanny-chat'?chat():brief()}};
+const restart=()=>{notes=[];$('log').innerHTML='';topic=null;$('msg').value='';sync();range=30;drawSel();go('slide-up')};
+let tt;const toast=(m,act)=>{$('toast').innerHTML=esc(m)+(act?'<button id="tact">Restart</button>':'');$('toast').classList.add('in');if(act)$('tact').onclick=()=>{$('toast').classList.remove('in');restart()};clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('in'),act?4000:2200)};
+
+// ---- range + brief
+const drawSel=()=>{$('sel').querySelector('b').textContent=R[range].t;$('sel').querySelector('em').textContent=R[range].d;$('menu').innerHTML=[7,14,30].map(d=>`<button role="option" aria-selected="${d==range}" data-r="${d}">${R[d].t}</button>`).join('')};
+const menu=on=>{$('menu').hidden=!on;$('sel').setAttribute('aria-expanded',on);if(on)$('rs').scrollTo({top:1e5,behavior:calm.matches?'auto':'smooth'})};
+const busy=on=>{$('gen').innerHTML=on?'<span class="spin"></span>Building':'Generate';$('gen').disabled=on};
+$('sel').onclick=()=>menu($('menu').hidden);
+$('menu').onclick=e=>{const r=e.target.dataset.r;if(r){range=+r;drawSel();menu(false);$('sel').focus({preventScroll:true})}};
+$('gen').onclick=()=>{menu(false);busy(true);later(()=>{busy(false);brief()},1300)};
+const chart=(n,i)=>{const c=CH[range][i],v=R[range].c[i],lab=(x,y,s)=>`<b class="l" style="top:${y}px;${x>185?`right:${342-46-x-4}px`:`left:${42+x}px`}">${s}</b>`,id='g'+range+i;
+ return `<div class="ch"><h4>${n}</h4><span class="n"><b>${v[0]}</b>times/day avg.</span><span style="left:16px;top:87px">${v[1]}</span><span style="left:16px;top:130px">${v[3]}</span><svg style="left:40px;top:86px;overflow:visible" width="286" height="58" viewBox="-6 -6 286 58" aria-hidden="true"><defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="#8fbdd6" stop-opacity=".5"/><stop offset=".9" stop-color="#8fbdd6" stop-opacity="0"/></linearGradient></defs><path d="M0 0H274M0 43.200H274" stroke="#e8e8e8"/><path d="${c.a}" fill="url(#${id})"/><path d="M0 ${c.u}H274" stroke="#1e7bac" stroke-width="1.500" stroke-dasharray="6 4"/><path d="${c.l}" fill="none" stroke="#8fbdd6" stroke-width="2"/><g fill="#5170d7" stroke="#fff" stroke-width="1.500"><circle cx="${c.h}" r="5.200"/><circle cx="${c.o}" cy="43.200" r="5.200"/></g></svg>${lab(c.h,69,`High ${v[1]} (${v[2]})`)+lab(c.o,142,`Low ${v[3]} (${v[4]})`)}<span style="left:46px;right:15px;top:168px;display:flex;justify-content:space-between">${R[range].x.map(x=>`<span>${x}</span>`).join('')}</span></div>`};
+const drawBrief=()=>{const r=R[range];$('bs').innerHTML=`<div class="row sbt"><h2>Health Brief</h2><button class="x" id="bx" aria-label="Close" style="margin:-5px -10px"><svg width="24" height="24" stroke="#434343" stroke-width="2" stroke-linecap="round"><path d="M5.500 5.500l13 13M18.500 5.500l-13 13"/></svg></button></div>
+<div class="row" style="gap:4px;margin:8px 0 16px;color:#5170d7;font-weight:700;font-size:18px"><span style="width:20px;height:20px;background:#5170d7;-webkit-mask:url(a/cal.svg) center/20px;mask:url(a/cal.svg) center/20px"></span>${r.d}, 2026</div>
+<div class="card row" style="padding:8px;gap:16px;border-radius:12px"><img src="a/archie.png" width="48" alt=""><span style="font-size:12px;line-height:16px;color:#696969;white-space:pre"><b style="font-size:18px;line-height:26px;color:#5170d7;display:block">Archie</b>Maltipoo  •  2y 3m  •  4.0 kg</span></div>
+<div class="obs"><h3>Furbo’s observation</h3><ul>${r.f.map(f=>`<li><b>${f[0]},</b> ${f[1]}</li>`).join('')}</ul><h3>My observation</h3><ul>${notes.map(n=>`<li class="new"><b>${n[0]}:</b> ${esc(n[1])} (Dec. 12)</li>`).join('')}<li><b>Softer stool ${r.stool}</li><li><b>Weight drop</b> from 4.2 to 4.0 kg.</li><li><b>Switched kibbles</b> to Royal Canin on Dec. 11.</li><li><b>Shorter walks</b> on Dec. 8 and Dec. 10.</li></ul><small>Based on person input and Furbo detections, with trends compared to Nov. 29 - Dec. 5.</small></div>
+${['Activity','Eating','Drinking','Barking'].map(chart).join('')}<div class="two"><button class="btn ghost" data-na="Share">Share</button><button class="btn" data-na="Download">Download</button></div>`;
+ $('bx').onclick=()=>{show('brief',false);$('shade').classList.remove('in');mark('health-brief')}};
+$('shade').onclick=()=>$('bx')?.click();
+
+// ---- chat
+let topic=null,min=16;
+const tm=()=>`01:${String(min).padStart(2,'0')} PM`,L=$('log'),down=()=>L.scrollTo({top:1e5,behavior:calm.matches?'auto':'smooth'});
+const add=(h)=>{L.insertAdjacentHTML('beforeend',h);down()};
+const say=(t,k)=>add(`<div class="m${t.length>45?' full1':''}">${esc(t)}</div><div class="t${k?' k':''}">${tm()}</div>`);
+const me=(h,p='')=>{L.querySelectorAll('[data-once]').forEach(b=>b.disabled=true);min++;add(`<div class="m me${p}">${h}</div><div class="t me">${tm()}</div>`)};
+const nanny=(f)=>{add('<div class="m typ" id="typ"><i></i><i></i><i></i></div>');setTimeout(()=>{$('typ')?.remove();if($('log').children.length)f()},850)};
+const topics=()=>add(`<div class="qs">${Object.entries(T).map(([k,v])=>`<button class="pill" data-t="${k}">${v.q}</button>`).join('')}</div>`);
+const startChat=()=>{min=16;topic=null;say('Hi! I’m here to help you keep Archie’s health log up to date. 🐾 Would you like to log the below?',1);topics()};
+const more=()=>setTimeout(()=>{if(!L.children.length)return;say('Anything else you’d like to log about Archie?\n\n🩺 If you have a vet visit coming up, I can turn his recent logs into a Health Brief.',1);add('<div class="qs"><button class="pill" data-once="y" style="min-width:79px;text-align:center">Yes</button><button class="pill" data-once="n">Not now</button></div>')},500);
+const sync=()=>{$('send').hidden=!$('msg').value.trim();$('msg').placeholder=topic=='food'?'Tap the clip to send a photo':'Tell Nanny what to log'};
+const logW=s=>{const m=s.replace(',','.').match(/(\d+(?:\.\d+)?)\s*(kg|lb|pound)?/i);if(!m)return'I didn’t catch a weight there. You can enter it in lb or kg, for example 4.2 kg.';
+ const lb=/lb|pound/i.test(m[2]||''),u=lb?'lb':'kg',v=+m[1],last=lb?8.8:4,d=Math.round((v-last)*10)/10;notes.unshift(['Weight',`${v} ${u}`]);topic=null;
+ return`Got it! I’ve logged Archie’s weight as ${v} ${u}. 📝\nHis last logged weight was ${last.toFixed(1)} ${u}, so that’s ${d?(d>0?'up ':'down ')+Math.abs(d)+' '+u:'no change'}.`};
+L.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.t){topic=b.dataset.t;me(T[topic].q);const k=topic;nanny(()=>{say(T[k].a);$('msg').value=T[k].s;sync();if(!matchMedia('(pointer:coarse)').matches)$('msg').focus({preventScroll:true})})}
+ else if(b.dataset.once=='n'){me('Not now');nanny(()=>say('Okay! I’ll be here whenever you want to log something.'))}
+ else if(b.dataset.once=='y'){me('Yes');nanny(()=>{range=7;drawSel();say('Here’s Archie’s 7-day Health Brief from Dec. 6 - Dec. 12, built from his trends and logs. You can download it or share it with your vet. 🩺',1);add('<div class="qs"><button class="pill" data-view>View Archie’s Health Brief</button></div>')})}
+ else if('view' in b.dataset){range=7;drawSel();brief()}};
+$('msg').oninput=sync;
+$('bar').onsubmit=e=>{e.preventDefault();const s=$('msg').value.trim();if(!s)return;$('msg').value='';const k=topic,t=T[k];me(esc(s));
+ let r;if(k=='weight')r=logW(s);else{r=t&&t.r&&s==t.s?t.r:(k?'Got it! I’ve added it to Archie’s health log. 📝':'Thanks for letting me know, I’ve added it to Archie’s health log. 📝');notes.unshift([k=='food'?'Food & appetite':t?t.n:'Note',s]);topic=null}
+ sync();const done=topic===null;nanny(()=>{say(r);if(done)more()})};
+$('att').onclick=()=>{topic=null;$('msg').value='';sync();me('<img src="a/kibble.png" width="176" style="border-radius:8px" alt="Photo of a bag of Royal Canin X-Small Adult">',' pic');notes.unshift(['Kibble','Royal Canin X-Small (XS)']);nanny(()=>{say('Thanks for the photo! I’ve logged Archie’s kibble as Royal Canin X-Small (XS) for small dogs. 📝\nI’ll keep an eye on how he takes to it, so let me know if his appetite changes.');more()})};
+
+// ---- gestures
+document.addEventListener('dragstart',e=>e.preventDefault());
+const swipe=(el,move,end)=>{let s=null;el.addEventListener('pointerdown',e=>{s=[e.clientX,e.clientY];el._d=0});
+ el.addEventListener('pointermove',e=>{if(!s||(e.pointerType=='mouse'&&!e.buttons))return;const x=e.clientX-s[0],y=e.clientY-s[1];if(Math.abs(x)+Math.abs(y)>8){el._d=1;move(x,y)}});
+ const up=e=>{if(!s)return;const x=e.clientX-s[0],y=e.clientY-s[1];s=null;end(e.type=='pointercancel'?0:x,e.type=='pointercancel'?0:y)};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up)};
+swipe($('popup'),x=>{$('popup').classList.add('drag');setPan(pan,(pan==0&&x>0||pan==1&&x<0)?x/4:x)},x=>{$('popup').classList.remove('drag');if($('popup')._d){const n=x<-50?1:x>50?0:pan;setPan(n);if($('popup').classList.contains('in'))mark('popup-'+(n+1))}});
+$('popup').onclick=e=>{if($('popup')._d){$('popup')._d=0;return}if(e.target.closest('#try')){$('popup')._d=0;return anchor(true)}if(pan==0){setPan(1);mark('popup-2')}else if(e.target.closest('.dots')){setPan(0);mark('popup-1')}};
+swipe($('slide'),(x,y)=>{$('slide').style.transition='none';$('slide').style.transform=`translateY(${Math.max(0,y)}px)`},(x,y)=>{$('slide').style.transition=$('slide').style.transform='';if(y>35)$('slide').classList.remove('in')});
+$('slide').onclick=()=>{if($('slide')._d){$('slide')._d=0;return}popup(0)};
+addEventListener('keydown',e=>{if($('popup').classList.contains('in')){if(e.key=='ArrowRight'){setPan(1);mark('popup-2')}if(e.key=='ArrowLeft'){setPan(0);mark('popup-1')}}else if(e.key=='Escape'){if(cur=='generated-brief')$('bx').click();else if(cur=='nanny-chat')$('chatX').click();else menu(false)}});
+
+// ---- the rest
+let from='report';
+$('addNote').onclick=()=>{from='report';chat()};
+$('chatX').onclick=()=>{show('chat',false);document.activeElement?.blur();mark(from=='home'?'slide-up':'health-brief')};
+$('again').onclick=restart;
+$('diary').onclick=()=>{const s=$('diary').firstElementChild,o=s.style.webkitLineClamp=='unset';s.style.webkitLineClamp=o?2:'unset';$('diary').setAttribute('aria-expanded',!o);$('diary').lastElementChild.style.transform=o?'':'rotate(180deg)'};
+$('rs').onscroll=()=>$('report').classList.toggle('off',$('rs').scrollTop>20);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go)go(d.go);else if(d.na)toast(d.na+' isn’t part of this prototype.',d.na=='Menu');
+ else if(d.tab=='home')home();else if(d.tab=='report'){if(seen){closeAll();base('report');$('rs').scrollTop=0;mark('health-brief')}else popup(0)}
+ else if('ask' in d){from='home';chat()}else if('like' in d)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true');
+ else if('more' in d)toast('Full message isn’t part of this prototype.')});
+const VV=window.visualViewport;
+const fit=()=>{const de=document.documentElement,vw=de.clientWidth,touch=matchMedia('(pointer:coarse)').matches,land=touch&&innerHeight<500&&vw>innerHeight&&document.activeElement!=$('msg'),full=vw<500,zoomed=VV&&VV.scale>1.01;
+ if(zoomed)return;
+ const vh=full&&VV?Math.min(VV.height,innerHeight):innerHeight;let k;document.body.classList.toggle('full',full);document.body.classList.toggle('land',land);
+ if(full){k=vw/390;H=vh/k}else{H=844;k=Math.min(1,(vh-80)/864,(vw-24)/410)}
+ app.style.height=H+'px';$('bezel').style.transform=`scale(${k})`;const p=full?0:20;$('fit').style.width=(390+p)*k+'px';$('fit').style.height=(H+p)*k+'px';$('stage').style.transform=full&&VV?`translateY(${VV.offsetTop}px)`:'';setPan(pan);if(document.activeElement==$('msg'))$('log').scrollTop=1e5};
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));VV?.addEventListener('resize',fit);VV?.addEventListener('scroll',fit);fit();drawSel();
+window.claude?.hot?.snapshot?.(()=>({s:cur,notes,range}));
+const boot=d=>{if(d?.s){notes=d.notes||[];range=d.range||30;drawSel();go(d.s)}else{const h=location.hash.slice(1);go(STEPS.some(s=>s[0]==h)?h:'slide-up')}};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script></body></html>
